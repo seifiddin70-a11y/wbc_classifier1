@@ -1,0 +1,6 @@
+torch
+torchvision
+grad-cam
+gradio
+Pillow
+numpy
