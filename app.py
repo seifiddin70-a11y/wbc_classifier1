@@ -11,7 +11,7 @@ import gradio as gr
 from pytorch_grad_cam import GradCAM
 from pytorch_grad_cam.utils.image import show_cam_on_image
 from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
-
+import urllib.request
 # ============================================================
 # الإعدادات
 # ============================================================
@@ -50,13 +50,17 @@ class WBCModel(nn.Module):
 
 model = WBCModel().to(DEVICE)
 weights_path = "wbc_model.pth"
+if not os.path.exists(weights_path):
+    print("Downloading model from Google Drive...")
+    import urllib.request
+    file_id = "حطي_File_ID_هون"
+    url = f"https://drive.google.com/uc?export=download&id={file_id}"
+    urllib.request.urlretrieve(url, weights_path)
+    print("✅ Model downloaded from Drive!")
 
-if os.path.exists(weights_path):
-    model.load_state_dict(torch.load(weights_path, map_location=DEVICE))
-    model.eval()
-    print("✅ Model loaded successfully")
-else:
-    print("⚠️ wbc_model.pth not found!")
+model.load_state_dict(torch.load(weights_path, map_location=DEVICE))
+model.eval()
+print("✅ Model loaded successfully")
 
 # ============================================================
 # Transform
@@ -262,4 +266,5 @@ with gr.Blocks(theme=theme, css=custom_css, title="🩸 WBC AI Analyzer") as dem
     </div>
     """)
 
-demo.launch()
+if __name__ == "__main__":
+    demo.launch(server_name="0.0.0.0", server_port=7860)
